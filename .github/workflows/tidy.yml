@@ -1,0 +1,56 @@
+
+name: Go Dependency Check
+
+on:
+  push:
+    branches:
+      - "**"
+
+  pull_request:
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tidy:
+    name: Verify Go Dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Download repository source
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Install Go version specified in go.mod
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      # 3. Run dependency cleanup
+      - name: Run go mod tidy
+        run: go mod tidy
+
+      # 4. Check whether tidy modified dependency files
+      - name: Check dependency changes
+        run: |
+          if ! git diff --exit-code -- go.mod go.sum; then
+            echo "::error::Go dependencies are not tidy."
+            echo "Run 'go mod tidy' and commit go.mod and go.sum."
+            exit 1
+          fi
+
+      # 5. Verify dependency checksums
+      - name: Verify dependencies
+        run: go mod verify
+
+      # 6. Build project
+      - name: Build
+        run: go build ./...
+
+      # 7. Run tests
+      - name: Test
+        run: go test ./...
