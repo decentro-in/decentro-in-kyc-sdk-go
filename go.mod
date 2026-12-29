@@ -1,6 +1,6 @@
 module github.com/decentro-in/decentro-in-kyc-sdk-go
 
-go 1.13
+go 1.27.5
 
 require (
     github.com/stretchr/testify v1.4.0
